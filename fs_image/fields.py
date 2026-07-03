@@ -187,8 +187,8 @@ class FSImage(FSFile):
             or None
         )
 
-    def convert_to_read(self, value, record, use_name_get=True) -> dict | None:
-        vals = super().convert_to_read(value, record, use_name_get)
+    def convert_to_read(self, value, record, use_display_name=True) -> dict | None:
+        vals = super().convert_to_read(value, record, use_display_name)
         if isinstance(value, FSImageValue):
             vals["alt_text"] = value.alt_text or None
         return vals

@@ -29,8 +29,11 @@ _logger = logging.getLogger(__name__)
 
 REGEX_SLUGIFY = r"[^-a-z0-9_]+"
 
+# uuid PKs: the record id embedded in the stored filename is now a uuid
+# (hex groups separated by hyphens), not a run of digits.
 FS_FILENAME_RE_PARSER = re.compile(
-    r"^(?P<name>.+)-(?P<id>\d+)-(?P<version>\d+)(?P<extension>\..+)$"
+    r"^(?P<name>.+)-(?P<id>[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})"
+    r"-(?P<version>\d+)(?P<extension>\..+)$"
 )
 
 
@@ -525,7 +528,7 @@ class IrAttachment(models.Model):
         return fs, storage_code, fname
 
     @api.model
-    def _parse_fs_filename(self, filename: str) -> tuple[str, int, int, str] | None:
+    def _parse_fs_filename(self, filename: str) -> tuple[str, str, int, str] | None:
         """Parse the filename and return the name, id, version and extension
         <name-without-extension>-<id>-<version>.<extension>
         """
@@ -536,7 +539,8 @@ class IrAttachment(models.Model):
         if not match:
             return None
         name, res_id, version, extension = match.groups()
-        return name, int(res_id), int(version), extension
+        # res_id is a uuid string now; only version is numeric.
+        return name, res_id, int(version), extension
 
     @api.model
     def _is_file_from_a_storage(self, fname):
@@ -702,7 +706,7 @@ class IrAttachment(models.Model):
 
     def _move_attachment_to_store(self):
         self.ensure_one()
-        _logger.info("inspecting attachment %s (%d)", self.name, self.id)
+        _logger.info("inspecting attachment %s (%s)", self.name, self.id)
         fname = self.store_fname
         if fname:
             storage = fname.partition("://")[0]

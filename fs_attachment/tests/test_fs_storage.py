@@ -266,7 +266,7 @@ class TestFsStorage(TestFSAttachmentCommon):
             f"""
             SELECT COUNT(*)
             FROM ir_attachment
-            WHERE fs_storage_id = {self.temp_backend.id}
+            WHERE fs_storage_id = '{self.temp_backend.id}'
                 AND fs_url LIKE '{self.temp_backend.base_url}%'
         """
         )
@@ -280,7 +280,7 @@ class TestFsStorage(TestFSAttachmentCommon):
             f"""
             SELECT COUNT(*)
             FROM ir_attachment
-            WHERE fs_storage_id = {self.temp_backend.id}
+            WHERE fs_storage_id = '{self.temp_backend.id}'
                 AND fs_url LIKE '{self.temp_backend.base_url}%'
         """
         )

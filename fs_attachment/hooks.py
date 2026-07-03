@@ -18,7 +18,7 @@ def pre_init_hook(env):
     cr.execute(
         """
         ALTER TABLE ir_attachment
-        ADD COLUMN fs_storage_id INTEGER;
+        ADD COLUMN fs_storage_id uuid;
         ALTER TABLE ir_attachment
         ADD FOREIGN KEY (fs_storage_id) REFERENCES fs_storage(id);
         """

@@ -402,8 +402,9 @@ class FSFile(fields.Binary):
             if "content" not in value and value.get("url"):
                 # we come from an onchange
                 # The id is the third element of the url
+                # uuid PKs: the id embedded in the internal_url is a uuid string.
                 att_id = value["url"].split("/")[3]
-                attachment = record.env["ir.attachment"].sudo().browse(int(att_id))
+                attachment = record.env["ir.attachment"].sudo().browse(att_id)
                 return self._convert_attachment_to_cache(attachment)
             return FSFileValue(
                 name=value["filename"], value=base64.b64decode(value["content"])
@@ -425,7 +426,7 @@ class FSFile(fields.Binary):
     def convert_to_write(self, value, record):
         return self.convert_to_cache(value, record)
 
-    def convert_to_read(self, value, record, use_name_get=True):
+    def convert_to_read(self, value, record, use_display_name=True):
         if value is None or value is False:
             return None
         if isinstance(value, FSFileValue):

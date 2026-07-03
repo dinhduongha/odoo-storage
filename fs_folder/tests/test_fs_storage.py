@@ -12,7 +12,16 @@ class TestFsStorage(TransactionCase):
     def setUpClass(cls):
         super().setUpClass()
         cls.env = cls.env["base"].with_context(**BaseCommon.default_env_context()).env
-        cls.backend = cls.env.ref("fs_storage.fs_storage_demo")
+        # fs_storage no longer ships a `fs_storage_demo` xmlid; create a
+        # backend for the (storage-agnostic) name-validation tests.
+        cls.backend = cls.env["fs.storage"].create(
+            {
+                "name": "Test FS Storage",
+                "protocol": "file",
+                "code": "test_fs_storage_backend",
+                "directory_path": "/tmp/test_fs_storage",
+            }
+        )
 
     def test_is_fs_name_valid(self):
         self.assertFalse(self.backend.is_fs_name_valid(r'my\/:*?"<>| directory'))
